@@ -42,3 +42,31 @@ new=r'''private static final android.graphics.Paint glassEdge = new android.grap
     '''
 sub(sig, new + sig.replace('public static void drawBackgroundRect', 'private static void drawBackgroundRectFill'))
 open(p,'w').write(t)
+
+p='TMessagesProj/src/main/java/org/telegram/ui/Cells/DialogCell.java'
+t=open(p).read()
+sig='\n    protected void onDraw(Canvas canvas) {'
+assert t.count(sig)==1,'onDraw'
+new='''
+    private final android.graphics.Paint glassPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+
+    protected void onDraw(Canvas canvas) {
+        final int save = canvas.save();
+        drawRowContent(canvas);
+        canvas.restoreToCount(save);
+        final boolean dark = AndroidUtilities.computePerceivedBrightness(Theme.getColor(Theme.key_windowBackgroundWhite)) < .721f;
+        final float l = dp(6), t = dp(3), r = getMeasuredWidth() - dp(6), b = getMeasuredHeight() - dp(3), rad = dp(18);
+        glassPaint.setShader(null);
+        glassPaint.setStyle(android.graphics.Paint.Style.FILL);
+        glassPaint.setColor(dark ? 0x0DFFFFFF : 0x08000000);
+        canvas.drawRoundRect(l, t, r, b, rad, rad, glassPaint);
+        glassPaint.setStyle(android.graphics.Paint.Style.STROKE);
+        glassPaint.setStrokeWidth(dp(1));
+        glassPaint.setColor(0xFFFFFFFF);
+        glassPaint.setShader(new android.graphics.LinearGradient(0, t, 0, b, dark ? new int[]{0x80FFFFFF, 0x0DFFFFFF, 0x40FFFFFF} : new int[]{0x14000000, 0x1F000000, 0x38000000}, null, android.graphics.Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(l, t, r, b, rad, rad, glassPaint);
+    }
+
+    private void drawRowContent(Canvas canvas) {'''
+sub(sig, new)
+open(p,'w').write(t)
