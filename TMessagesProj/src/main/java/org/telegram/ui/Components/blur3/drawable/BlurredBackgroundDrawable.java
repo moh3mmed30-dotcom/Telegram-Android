@@ -389,7 +389,7 @@ public class BlurredBackgroundDrawable extends GlassDrawable implements Theme.Co
             return rim;
         }
         if (rimFromColors == null) {
-            if ((strokeColorTop & 0xFFFFFF) == 0xFFFFFF && (strokeColorTop >>> 24) > 0 && (strokeColorTop >>> 24) < 0x80) { rimFromColors = GlassRim.qrBig(); return rimFromColors; }
+            if ((strokeColorTop >>> 24) > 0) { rimFromColors = GlassRim.glossy((strokeColorTop & 0xFFFFFF) == 0xFFFFFF && (strokeColorTop >>> 24) < 0x80); return rimFromColors; }
             rimFromColors = evenRim
                 ? GlassRim.evenOf(
                     boundProps.strokeWidthTop, strokeColorTop,

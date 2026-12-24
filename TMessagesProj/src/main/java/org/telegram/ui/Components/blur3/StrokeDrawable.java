@@ -59,6 +59,7 @@ public class StrokeDrawable extends Drawable {
         strokeColorTop = Theme.multAlpha(colorProvider.getStrokeColorTop(), alpha);
         strokeColorBottom = Theme.multAlpha(colorProvider.getStrokeColorBottom(), alpha);
         rim = GlassRim.of(GlassRim.LIGHT_TOP, dpf2(1), strokeColorTop, dpf2(2 / 3f), strokeColorBottom, 0, 0);
+        if ((strokeColorTop >>> 24) > 0) rim = GlassRim.glossy((strokeColorTop & 0xFFFFFF) == 0xFFFFFF && (strokeColorTop >>> 24) < 0x80);
     }
 
     public boolean nonRound;

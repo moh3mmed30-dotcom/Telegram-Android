@@ -109,6 +109,7 @@ public final class GlassRim {
     /* The rims of the QR screen (the "Dark out" rim of the Glass Lab, the values of its RimTune) */
 
     /** Close, bottom buttons, tab island. */
+    public static GlassRim glossy(boolean dark) { return dark ? new GlassRim(LIGHT_TOP, dpf2(1.5f), 0x99FFFFFF, dpf2(1.2f), 0x73FFFFFF, dpf2(1.15f), 0xFF000000, .02f, .03f, .33f, 3.8f) : new GlassRim(LIGHT_TOP, dpf2(1.5f), 0xFFFFFFFF, dpf2(1.2f), 0xFFFFFFFF, dpf2(1), 0xFF000000, .10f, .18f, .16f, 3.8f); }
     public static GlassRim qrBig() {
         return qr(1.1f, 27, 1.05f, 23, 1.15f, 33, 2, 3);
     }
