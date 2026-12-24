@@ -12,3 +12,33 @@ sub('Theme.key_chat_messagePanelBackground, r), 255)','Theme.key_chat_messagePan
 sub('.setStrokeColorTop(0x11000000, 0x06FFFFFF)','.setStrokeColorTop(0xCCFFFFFF, 0x55FFFFFF)')
 sub('.setStrokeWidth(dpf2(0.4f), dpf2(0.4f))','.setStrokeWidth(dpf2(1f), dpf2(1f))')
 open(p,'w').write(t)
+
+p='TMessagesProj/src/main/java/org/telegram/ui/Components/RecyclerListView.java'
+t=open(p).read()
+sig='public static void drawBackgroundRect(Canvas canvas, RectF rect, float topRadius, float bottomRadius, float alpha, Theme.ResourcesProvider resourcesProvider) {'
+new=r'''private static final android.graphics.Paint glassEdge = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+    private static final android.graphics.Path glassPath = new android.graphics.Path();
+    private static final android.graphics.Matrix glassMatrix = new android.graphics.Matrix();
+    private static final android.graphics.LinearGradient glassDark = new android.graphics.LinearGradient(0, 0, 0, 1, new int[]{0x99FFFFFF, 0x14FFFFFF, 0x55FFFFFF}, null, android.graphics.Shader.TileMode.CLAMP);
+    private static final android.graphics.LinearGradient glassLight = new android.graphics.LinearGradient(0, 0, 0, 1, new int[]{0xFFFFFFFF, 0x22000000, 0x44000000}, null, android.graphics.Shader.TileMode.CLAMP);
+    ''' + sig + r'''
+        drawBackgroundRectFill(canvas, rect, topRadius, bottomRadius, alpha, resourcesProvider);
+        final boolean dark = AndroidUtilities.computePerceivedBrightness(Theme.getColor(Theme.key_windowBackgroundWhite, resourcesProvider)) < .721f;
+        final android.graphics.LinearGradient g = dark ? glassDark : glassLight;
+        glassMatrix.setScale(1, Math.max(1, rect.height()));
+        glassMatrix.postTranslate(0, rect.top);
+        g.setLocalMatrix(glassMatrix);
+        glassEdge.setStyle(android.graphics.Paint.Style.STROKE);
+        glassEdge.setStrokeWidth(AndroidUtilities.dpf2(1.3f));
+        glassEdge.setShader(g);
+        glassEdge.setAlpha(Math.max(0, Math.min(255, (int) (255 * alpha))));
+        final RectF r = new RectF(rect);
+        r.inset(AndroidUtilities.dpf2(.7f), AndroidUtilities.dpf2(.7f));
+        glassPath.reset();
+        glassPath.addRoundRect(r, new float[]{topRadius, topRadius, topRadius, topRadius, bottomRadius, bottomRadius, bottomRadius, bottomRadius}, android.graphics.Path.Direction.CW);
+        canvas.drawPath(glassPath, glassEdge);
+    }
+
+    '''
+sub(sig, new + sig.replace('public static void drawBackgroundRect', 'private static void drawBackgroundRectFill'))
+open(p,'w').write(t)
