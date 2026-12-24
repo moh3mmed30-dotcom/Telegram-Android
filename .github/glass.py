@@ -48,7 +48,6 @@ t=open(p).read()
 sig='\n    protected void onDraw(Canvas canvas) {'
 assert t.count(sig)==1,'onDraw'
 new='''
-    private final android.graphics.Paint glassPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 
     protected void onDraw(Canvas canvas) {
         final int save = canvas.save();
@@ -66,6 +65,8 @@ new='''
         glassPaint.setShader(new android.graphics.LinearGradient(0, t, 0, b, dark ? new int[]{0x80FFFFFF, 0x0DFFFFFF, 0x40FFFFFF} : new int[]{0x14000000, 0x1F000000, 0x38000000}, null, android.graphics.Shader.TileMode.CLAMP));
         canvas.drawRoundRect(l, t, r, b, rad, rad, glassPaint);
     }
+
+    private final android.graphics.Paint glassPaint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
 
     private void drawRowContent(Canvas canvas) {'''
 sub(sig, new)
