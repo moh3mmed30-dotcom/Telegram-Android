@@ -21,6 +21,7 @@ jobs:
           grep -q '^APP_PACKAGE=com.telem' gradle.properties || { echo "APP_PACKAGE not found"; exit 1; }
           sed -i -E 's/(name="AppName(Beta)?">)[^<]*/\1TeleM/' TMessagesProj/src/main/res/values/strings.xml
           echo "$GS" > TMessagesProj_App/google-services.json
+      - run: python3 .github/glass.py
       - name: Build
         run: |
           chmod +x gradlew 2>/dev/null || true
