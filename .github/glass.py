@@ -71,3 +71,39 @@ new='''
     private void drawRowContent(Canvas canvas) {'''
 sub(sig, new)
 open(p,'w').write(t)
+
+J='TMessagesProj/src/main/java/org/telegram/ui/'
+open(J+'Components/GlassRow.java','w').write('''package org.telegram.ui.Components;
+
+import android.graphics.*;
+import org.telegram.messenger.AndroidUtilities;
+import org.telegram.ui.ActionBar.Theme;
+
+public class GlassRow {
+    private static final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+    public static void draw(Canvas canvas, int w, int h) {
+        final boolean dark = AndroidUtilities.computePerceivedBrightness(Theme.getColor(Theme.key_windowBackgroundWhite)) < .721f;
+        final float l = AndroidUtilities.dp(6), t = AndroidUtilities.dp(3), r = w - l, b = h - t, rad = AndroidUtilities.dp(18);
+        paint.setShader(null);
+        paint.setStyle(Paint.Style.FILL);
+        paint.setColor(dark ? 0x0DFFFFFF : 0x08000000);
+        canvas.drawRoundRect(l, t, r, b, rad, rad, paint);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(AndroidUtilities.dp(1));
+        paint.setColor(0xFFFFFFFF);
+        paint.setShader(new LinearGradient(0, t, 0, b, dark ? new int[]{0x80FFFFFF, 0x0DFFFFFF, 0x40FFFFFF} : new int[]{0x14000000, 0x1F000000, 0x38000000}, null, Shader.TileMode.CLAMP));
+        canvas.drawRoundRect(l, t, r, b, rad, rad, paint);
+    }
+}
+''')
+
+def add(name, anchor, extra):
+    t=open(J+name).read()
+    assert t.count(anchor)==1, name
+    open(J+name,'w').write(t.replace(anchor, anchor+extra))
+
+call='\n        org.telegram.ui.Components.GlassRow.draw(canvas, getMeasuredWidth(), getMeasuredHeight());'
+for f in ['Cells/UserCell.java','Cells/ProfileSearchCell.java']:
+    add(f, '\n    protected void onDraw(Canvas canvas) {', call)
+add('Cells/AccountSelectCell.java', 'public class AccountSelectCell extends FrameLayout {', '\n    @Override\n    protected void dispatchDraw(android.graphics.Canvas canvas) {' + call + '\n        super.dispatchDraw(canvas);\n    }\n')
