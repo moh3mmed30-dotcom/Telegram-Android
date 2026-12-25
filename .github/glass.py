@@ -107,3 +107,37 @@ call='\n        org.telegram.ui.Components.GlassRow.draw(canvas, getMeasuredWidt
 for f in ['Cells/UserCell.java','Cells/ProfileSearchCell.java']:
     add(f, '\n    protected void onDraw(Canvas canvas) {', call)
 add('Cells/AccountSelectCell.java', 'public class AccountSelectCell extends FrameLayout {', '\n    @Override\n    protected void dispatchDraw(android.graphics.Canvas canvas) {' + call + '\n        super.dispatchDraw(canvas);\n    }\n')
+
+g=J+'Components/GlassRow.java'
+t=open(g).read().rstrip()[:-1]
+t+='''
+    private static final Matrix matrix = new Matrix();
+    private static final LinearGradient edgeDark = new LinearGradient(0, 0, 0, 1, new int[]{0x99FFFFFF, 0x14FFFFFF, 0x55FFFFFF}, null, Shader.TileMode.CLAMP);
+    private static final LinearGradient edgeLight = new LinearGradient(0, 0, 0, 1, new int[]{0xFFFFFFFF, 0x1F000000, 0x40000000}, null, Shader.TileMode.CLAMP);
+
+    public static void edge(Canvas canvas, Path path, float top, float bottom, int alpha) {
+        final boolean dark = AndroidUtilities.computePerceivedBrightness(Theme.getColor(Theme.key_windowBackgroundWhite)) < .721f;
+        final LinearGradient g = dark ? edgeDark : edgeLight;
+        matrix.setScale(1, Math.max(1, bottom - top));
+        matrix.postTranslate(0, top);
+        g.setLocalMatrix(matrix);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(AndroidUtilities.dp(1));
+        paint.setColor(0xFFFFFFFF);
+        paint.setAlpha(alpha);
+        paint.setShader(g);
+        canvas.drawPath(path, paint);
+    }
+}
+'''
+open(g,'w').write(t)
+
+f=J+'ActionBar/MessageDrawable.java'
+t=open(f).read()
+head,tail=t.split('public void draw(Canvas canvas, Paint paintToUse) {',1)
+a='if (paintToUse == null && paint.getStyle() == Paint.Style.FILL'
+b='canvas.drawPath(path, p);'
+assert a in tail and b in tail,'bubble'
+tail=tail.replace(a,'if (false && paintToUse == null && paint.getStyle() == Paint.Style.FILL',1)
+tail=tail.replace(b,b+'\n        if (paintToUse == null) org.telegram.ui.Components.GlassRow.edge(canvas, path, bounds.top, bounds.bottom, alpha);',1)
+open(f,'w').write(head+'public void draw(Canvas canvas, Paint paintToUse) {'+tail)
